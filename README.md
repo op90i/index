@@ -2,8 +2,8 @@
 
 A simple, mobile-friendly web app that helps you write better essays. It checks spelling, scores your writing, and suggests sentence improvements. It runs in the browser from a single HTML file, with no installs and no server.
 
-**Live demo:** https://op90i.github.io/CEWA-2/
-
+**Live demo:** 
+https://op90i.github.io/index/
 > Educational use only. Made by me in 2026.
 
 ## Features
