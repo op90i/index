@@ -2,295 +2,538 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Essay Helper - SUPER SMART PRO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0f0f">
+<title>Essay Helper</title>
 
 <style>
+:root {
+  --bg: #0f0f0f;
+  --surface: #212121;
+  --surface-2: #2d2d2d;
+  --surface-3: #3a3a3a;
+  --text: #f1f1f1;
+  --muted: #aaaaaa;
+  --accent: #ff0033;
+  --primary-bg: #f1f1f1;
+  --primary-text: #0f0f0f;
+  --border: rgba(255,255,255,.1);
+  --good: #3ea6ff;
+  --nav-bg: rgba(40,40,40,.92);
+}
+:root[data-theme="light"] {
+  --bg: #ffffff;
+  --surface: #f2f2f2;
+  --surface-2: #e8e8e8;
+  --surface-3: #d9d9d9;
+  --text: #0f0f0f;
+  --muted: #606060;
+  --primary-bg: #0f0f0f;
+  --primary-text: #ffffff;
+  --border: rgba(0,0,0,.12);
+  --good: #065fd4;
+  --nav-bg: rgba(235,235,235,.94);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body { margin: 0; }
 body {
-  font-family: Arial;
-  background:#f5f5f5;
-  padding:20px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Roboto, "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  line-height: 1.45;
+  padding-bottom: 110px;
 }
 
-.dark { background:#1e1e1e; color:white; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 14px; }
 
-textarea {
-  width:100%;
-  height:280px;
-  font-size:15px;
-  padding:10px;
+/* ---------- TOP BAR ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--bg);
+  padding-top: env(safe-area-inset-top);
 }
-
-button { margin:4px; padding:8px 14px; }
-
-#stats,#scoreBox { margin:8px 0; }
-
-#choicesPanel {
-  border:2px solid #aaa;
-  padding:10px;
-  margin-top:10px;
-  display:none;
+.topbar-row {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 56px;
 }
+.logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 20px; letter-spacing: -.5px; }
+.logo-mark {
+  width: 30px; height: 22px; border-radius: 6px; background: var(--accent);
+  display: grid; place-items: center;
+}
+.logo-mark svg { width: 13px; height: 13px; fill: #fff; }
+.icon-btn {
+  width: 40px; height: 40px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--text); cursor: pointer;
+  display: grid; place-items: center; margin-left: 2px;
+}
+.icon-btn:hover { background: var(--surface-2); }
+.icon-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
+/* ---------- CHIPS ---------- */
+.chips {
+  display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 12px;
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: 0 0 auto; border: 0; cursor: pointer;
+  background: var(--surface); color: var(--text);
+  padding: 8px 14px; border-radius: 10px;
+  font-size: 14px; font-weight: 500; font-family: inherit;
+}
+.chip:hover { background: var(--surface-2); }
+.chip.active { background: var(--primary-bg); color: var(--primary-text); }
+
+/* ---------- CARDS ---------- */
+.card {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.card h2 { margin: 0 0 6px; font-size: 18px; }
+.card h3 { margin: 14px 0 4px; font-size: 15px; }
+.card p, .card li { color: var(--muted); font-size: 14px; margin: 4px 0; }
+.card ul { padding-left: 20px; margin: 4px 0; }
+.card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.card-title { font-weight: 600; font-size: 15px; }
+.sub { color: var(--muted); font-size: 12.5px; }
+
+.view { display: none; }
+.view.active { display: block; }
+
+/* ---------- EDITOR ---------- */
+.editor-box {
+  position: relative;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.editor-box:focus-within { border-color: var(--good); }
+.backdrop, #essay {
+  margin: 0; padding: 14px;
+  font-family: inherit; font-size: 16px; line-height: 1.6;
+  letter-spacing: normal; word-spacing: normal;
+  white-space: pre-wrap; word-wrap: break-word; overflow-wrap: break-word;
+  border: 0; width: 100%;
+}
+.backdrop {
+  position: absolute; inset: 0;
+  color: transparent; pointer-events: none; overflow: hidden;
+}
+.backdrop .err {
+  text-decoration: underline wavy #ff4e45;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+#essay {
+  position: relative; display: block;
+  min-height: 260px; resize: none; overflow: hidden;
+  background: transparent; color: var(--text); outline: none;
+}
+#essay::placeholder { color: var(--muted); }
+
+/* stats */
+.stats { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 4px; }
+.stat {
+  background: var(--surface-2); border-radius: 999px;
+  padding: 5px 12px; font-size: 12.5px; color: var(--muted);
+}
+.stat b { color: var(--text); font-weight: 600; margin-right: 3px; }
+
+/* score */
+.score-row { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 6px; }
+.score-num { font-size: 22px; font-weight: 700; }
+.score-num small { font-size: 13px; color: var(--muted); font-weight: 400; }
+.bar { height: 6px; background: var(--surface-3); border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; width: 0; background: var(--good); border-radius: 999px; transition: width .35s ease, background .35s; }
+
+/* ---------- BUTTONS ---------- */
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.btn {
+  border: 0; cursor: pointer; font-family: inherit;
+  padding: 10px 18px; border-radius: 999px;
+  font-size: 14px; font-weight: 600;
+  background: var(--surface-2); color: var(--text);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { background: var(--surface-3); }
+.btn.primary { background: var(--primary-bg); color: var(--primary-text); }
+.btn.primary:hover { opacity: .88; }
+.btn.danger { color: #ff6b6b; }
+.btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- CHOICES ---------- */
+#choicesPanel { display: none; border: 1px solid var(--good); }
+.orig {
+  background: var(--bg); border-radius: 10px; padding: 10px 12px;
+  font-size: 14.5px; margin: 8px 0 10px; color: var(--muted);
+}
+.orig b { color: var(--text); display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 2px; }
 .choiceBox {
-  border:1px solid #777;
-  padding:6px;
-  margin:5px 0;
-  cursor:pointer;
+  background: var(--surface-2); border-radius: 12px;
+  padding: 11px 13px; margin: 8px 0; cursor: pointer; font-size: 15px;
+  border: 1px solid transparent;
 }
+.choiceBox:hover { background: var(--surface-3); border-color: var(--good); }
+.choiceBox .tag { display: block; font-size: 11.5px; color: var(--good); font-weight: 600; margin-bottom: 2px; text-transform: uppercase; letter-spacing: .4px; }
 
-.choiceBox:hover { background:#ddd; }
-.dark .choiceBox:hover { background:#444; }
-
-#dictionaryPanel {
-  position:fixed;
-  right:10px;
-  top:70px;
-  width:260px;
-  background:white;
-  border:2px solid #999;
-  padding:10px;
-  max-height:75vh;
-  overflow:auto;
+/* ---------- INPUTS ---------- */
+input[type=text] {
+  width: 100%; background: var(--bg); color: var(--text);
+  border: 1px solid var(--border); border-radius: 10px;
+  padding: 11px 12px; font-size: 15px; font-family: inherit; outline: none;
 }
+input[type=text]:focus { border-color: var(--good); }
+.field-row { display: flex; gap: 8px; }
+.field-row > * { flex: 1; }
+.field-row .btn { flex: 0 0 auto; }
 
-.dark #dictionaryPanel { background:#2b2b2b; }
-
-.underline {
-  text-decoration: underline red wavy;
+.list-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 2px; border-bottom: 1px solid var(--border); font-size: 14.5px;
 }
+.list-item:last-child { border-bottom: 0; }
+.list-item .arrow { color: var(--muted); margin: 0 6px; }
+.list-item .acts { display: flex; gap: 6px; flex: 0 0 auto; }
+.mini {
+  border: 0; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 600;
+  padding: 6px 12px; border-radius: 999px; background: var(--surface-2); color: var(--text);
+}
+.mini:hover { background: var(--surface-3); }
+.empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
 
-footer { text-align:center; margin-top:10px; }
+/* ---------- BOTTOM NAV ---------- */
+.bottom-nav {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 30;
+  display: flex; gap: 4px; padding: 6px;
+  background: var(--nav-bg);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: 0 6px 24px rgba(0,0,0,.35);
+}
+.nav-btn {
+  width: 56px; height: 44px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--muted); cursor: pointer;
+  display: grid; place-items: center;
+}
+.nav-btn svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nav-btn.active { background: var(--surface-3); color: var(--text); }
+.nav-btn:hover { color: var(--text); }
+
+footer { text-align: center; color: var(--muted); font-size: 12px; margin: 18px 0 0; }
+
+/* toast */
+#toast {
+  position: fixed; left: 50%; bottom: 90px; transform: translate(-50%, 20px);
+  background: var(--primary-bg); color: var(--primary-text);
+  padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 500;
+  opacity: 0; pointer-events: none; transition: .25s; z-index: 40;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- PRINT ---------- */
+#printArea { display: none; }
+@media print {
+  body > *:not(#printArea) { display: none !important; }
+  #printArea {
+    display: block; color: #000; background: #fff;
+    font: 12pt/1.7 Georgia, "Times New Roman", serif; white-space: pre-wrap;
+  }
+}
 </style>
 </head>
 
 <body>
 
-<h1>Essay Helper - SUPER SMART PRO</h1>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-row">
+      <div class="logo">
+        <div class="logo-mark">
+          <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+        </div>
+        Essay Helper
+      </div>
+      <div>
+        <button class="icon-btn" onclick="toggleTheme()" title="Dark / Light" aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <button class="icon-btn" onclick="openWebsite()" title="My Website" aria-label="My Website">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="chips" id="chips">
+      <button class="chip active" data-view="write" onclick="showView('write')">Write</button>
+      <button class="chip" data-view="structure" onclick="showView('structure')">Structure</button>
+      <button class="chip" data-view="intro" onclick="showView('intro')">Intro</button>
+      <button class="chip" data-view="dictionary" onclick="showView('dictionary')">Dictionary</button>
+      <button class="chip" data-view="saved" onclick="showView('saved')">Saved</button>
+    </nav>
+  </div>
+</header>
 
-<textarea id="essay"></textarea>
+<main class="wrap">
 
-<div id="stats"></div>
-<div id="scoreBox"></div>
+  <!-- WRITE -->
+  <section class="view active" id="view-write">
+    <div class="card">
+      <div class="editor-box">
+        <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+        <textarea id="essay" placeholder="Start writing your essay here…" spellcheck="false"></textarea>
+      </div>
 
-<div>
-<button onclick="superSmart()">Super Smart</button>
-<button onclick="undo()">Undo</button>
-<button onclick="clearText()">Clear</button>
-<button onclick="saveEssay()">Save</button>
-<button onclick="loadEssay()">Load</button>
-<button onclick="exportPDF()">Export PDF</button>
-<button onclick="showStructure()">Structure</button>
-<button onclick="showIntro()">Intro</button>
-<button onclick="toggleDark()">Dark</button>
-<button onclick="openWebsite()">My Website</button>
-</div>
+      <div class="stats" id="stats"></div>
 
-<div id="choicesPanel"></div>
+      <div class="score-row">
+        <div class="card-title">Essay score</div>
+        <div class="score-num" id="scoreNum">0<small>/100</small></div>
+      </div>
+      <div class="bar"><div class="bar-fill" id="scoreFill"></div></div>
+      <div class="sub" id="scoreNote" style="margin-top:6px"></div>
 
-<!-- SIDE DICTIONARY PANEL -->
-<div id="dictionaryPanel">
-<b>Dictionary Editor</b><br><br>
-Wrong:<br>
-<input id="wrongWord"><br>
-Correct:<br>
-<input id="correctWord"><br>
-<button onclick="addCorrection()">Add</button>
+      <div class="btn-row">
+        <button class="btn primary" onclick="superSmart()">
+          <svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+          Super Smart
+        </button>
+        <button class="btn" onclick="undo()">Undo</button>
+        <button class="btn" onclick="exportPDF()">Export PDF</button>
+        <button class="btn danger" onclick="clearText()">Clear</button>
+      </div>
+    </div>
 
-<hr>
-<div id="dictList"></div>
-</div>
+    <div class="card" id="choicesPanel"></div>
+  </section>
 
-<footer>Yeh Mene Bana Hai 2026 – Educational Use</footer>
+  <!-- STRUCTURE -->
+  <section class="view" id="view-structure">
+    <div class="card">
+      <h2>Essay structure</h2>
+      <p>A clear essay has three parts.</p>
+      <h3>1. Introduction</h3>
+      <ul><li>Hook the reader</li><li>Give a little background</li><li>State your main idea (thesis)</li></ul>
+      <h3>2. Body</h3>
+      <ul><li>One idea per paragraph</li><li>Start each paragraph with a topic sentence</li><li>Support it with examples or evidence</li></ul>
+      <h3>3. Conclusion</h3>
+      <ul><li>Restate your thesis in new words</li><li>Sum up your key points</li><li>End with a strong closing thought</li></ul>
+    </div>
+  </section>
+
+  <!-- INTRO -->
+  <section class="view" id="view-intro">
+    <div class="card">
+      <h2>About Essay Helper</h2>
+      <p>An educational demo project. It checks spelling, scores your essay, and suggests sentence improvements one sentence at a time.</p>
+      <h3>How to use</h3>
+      <ul>
+        <li>Write or paste your essay in the Write tab.</li>
+        <li>Red wavy lines mark words from your dictionary.</li>
+        <li>Press <b>Super Smart</b> and pick the best version of each sentence.</li>
+        <li>Add your own corrections in the Dictionary tab.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- DICTIONARY -->
+  <section class="view" id="view-dictionary">
+    <div class="card">
+      <h2>Dictionary editor</h2>
+      <p>Words on the left are replaced with the version on the right.</p>
+      <div class="field-row" style="margin-top:10px">
+        <input type="text" id="wrongWord" placeholder="Wrong" autocapitalize="off" autocomplete="off">
+        <input type="text" id="correctWord" placeholder="Correct" autocapitalize="off" autocomplete="off">
+        <button class="btn primary" onclick="addCorrection()">Add</button>
+      </div>
+    </div>
+    <div class="card" id="dictList"></div>
+  </section>
+
+  <!-- SAVED -->
+  <section class="view" id="view-saved">
+    <div class="card">
+      <h2>Save this essay</h2>
+      <div class="field-row" style="margin-top:8px">
+        <input type="text" id="saveName" placeholder="Essay name" autocomplete="off">
+        <button class="btn primary" onclick="saveEssay()">Save</button>
+      </div>
+    </div>
+    <div class="card" id="savedList"></div>
+  </section>
+
+  <footer>Yeh Mene Bana Hai 2026 – Educational Use</footer>
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" id="bottomNav">
+  <button class="nav-btn active" data-view="write" onclick="showView('write')" aria-label="Write">
+    <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+  </button>
+  <button class="nav-btn" onclick="showView('write'); superSmart()" aria-label="Super Smart">
+    <svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/></svg>
+  </button>
+  <button class="nav-btn" data-view="dictionary" onclick="showView('dictionary')" aria-label="Dictionary">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+  </button>
+  <button class="nav-btn" data-view="saved" onclick="showView('saved')" aria-label="Saved">
+    <svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>
+  </button>
+</nav>
+
+<div id="toast"></div>
+<div id="printArea"></div>
 
 <script>
-let undoStack=[];
-let darkMode=false;
-const MAX_STORAGE_MB=100;
+const $ = id => document.getElementById(id);
+const essay = $("essay");
 
-let corrections={
-alot:"a lot",teh:"the",becuase:"because",
-dont:"do not",cant:"cannot",
-freind:"friend",sucess:"success"
+let undoStack = [];
+
+const defaultCorrections = {
+  alot: "a lot", teh: "the", becuase: "because",
+  dont: "do not", cant: "cannot",
+  freind: "friend", sucess: "success"
 };
 
-const synonyms={
-good:["excellent","superb"],
-bad:["terrible","poor"],
-big:["huge","enormous"],
-small:["tiny","minute"]
+const synonyms = {
+  good: ["excellent", "superb", "outstanding", "fine"],
+  bad: ["terrible", "poor", "dreadful", "unfavorable"],
+  big: ["huge", "enormous", "massive", "substantial"],
+  small: ["tiny", "minute", "modest", "compact"],
+  important: ["crucial", "essential", "significant"],
+  very: ["extremely", "remarkably", "highly"],
+  help: ["assist", "support", "aid"],
+  show: ["demonstrate", "illustrate", "reveal"],
+  get: ["obtain", "acquire", "gain"],
+  use: ["utilize", "employ", "apply"],
+  think: ["believe", "consider", "reckon"],
+  happy: ["delighted", "joyful", "content"],
+  sad: ["unhappy", "sorrowful", "gloomy"],
+  hard: ["difficult", "challenging", "demanding"],
+  easy: ["simple", "effortless", "straightforward"],
+  many: ["numerous", "countless", "several"],
+  also: ["moreover", "furthermore", "additionally"],
+  but: ["however", "yet", "nevertheless"]
 };
 
-// ---------- STATS + SCORE ----------
+let corrections = loadJSON("eh_corrections", defaultCorrections);
 
-function updateStats(){
-let t=essay.value;
-let w=t.match(/\b\w+\b/g)?.length||0;
-let c=t.replace(/\s/g,"").length;
-let s=t.match(/[.!?]/g)?.length||0;
-let p=t.split("\n").filter(x=>x.trim()).length;
+/* ---------- helpers ---------- */
+function loadJSON(key, fallback) {
+  try {
+    const v = localStorage.getItem(key);
+    return v ? JSON.parse(v) : fallback;
+  } catch (e) { return fallback; }
+}
+function saveJSON(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+function escapeHtml(s) {
+  return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+function escapeRegex(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 
-stats.innerText=`Words:${w} | Characters:${c} | Sentences:${s} | Paragraphs:${p}`;
-scoreEssay(w,s,p);
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove("show"), 1800);
 }
 
-function scoreEssay(words,sentences,paras){
-let score=0;
-if(words>150)score+=25;
-if(sentences>5)score+=25;
-if(paras>2)score+=20;
-if(words/sentences<25)score+=20;
-score+=10;
-
-scoreBox.innerText="Essay Score: "+Math.min(score,100)+"/100";
+/* ---------- views ---------- */
+function showView(name) {
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
+  document.querySelectorAll("#chips .chip").forEach(c => c.classList.toggle("active", c.dataset.view === name));
+  document.querySelectorAll("#bottomNav .nav-btn").forEach(b => {
+    if (b.dataset.view) b.classList.toggle("active", b.dataset.view === name);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (name === "saved") renderSaved();
+  if (name === "dictionary") renderDict();
 }
 
-// ---------- LIVE UNDERLINE ----------
-
-essay.addEventListener("input",()=>{
-updateStats();
-underlineMistakes();
-});
-
-function underlineMistakes(){
-let text=essay.value;
-let html=text;
-
-for(let w in corrections){
-let r=new RegExp("\\b"+w+"\\b","gi");
-html=html.replace(r,"__"+w+"__");
+/* ---------- theme ---------- */
+function toggleTheme() {
+  const root = document.documentElement;
+  const next = root.dataset.theme === "light" ? "dark" : "light";
+  applyTheme(next);
+  try { localStorage.setItem("eh_theme", next); } catch (e) {}
 }
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name="theme-color"]').content = t === "light" ? "#ffffff" : "#0f0f0f";
 }
+(function () {
+  let t = "dark";
+  try { t = localStorage.getItem("eh_theme") || "dark"; } catch (e) {}
+  applyTheme(t);
+})();
 
-// ---------- ENHANCE ----------
-
-function enhanceSentence(s){
-return s.split(" ").map(w=>{
-let l=w.toLowerCase();
-if(synonyms[l]){
-let r=synonyms[l][Math.floor(Math.random()*synonyms[l].length)];
-if(w[0]==w[0].toUpperCase())r=r[0].toUpperCase()+r.slice(1);
-return r;
-}
-return w;
-}).join(" ");
+/* ---------- corrections ---------- */
+function mistakeRegex() {
+  const keys = Object.keys(corrections).filter(Boolean).map(escapeRegex);
+  return keys.length ? new RegExp("\\b(" + keys.join("|") + ")\\b", "gi") : null;
 }
 
-// ---------- SUPER SMART ----------
-
-let pending=[],index=0;
-
-function superSmart(){
-let t=essay.value.trim();
-if(!t)return;
-undoStack.push(t);
-pending=t.match(/[^.!?]+[.!?]?/g);
-index=0;
-choicesPanel.style.display="block";
-processNext();
+function matchCase(original, replacement) {
+  if (original.length > 1 && original === original.toUpperCase()) return replacement.toUpperCase();
+  if (original[0] === original[0].toUpperCase() && original[0] !== original[0].toLowerCase())
+    return replacement[0].toUpperCase() + replacement.slice(1);
+  return replacement;
 }
 
-function processNext(){
-if(index>=pending.length){
-choicesPanel.style.display="none";
-essay.value=pending.join(" ");
-updateStats();
-return;
+function applyCorrections(text) {
+  const re = mistakeRegex();
+  if (!re) return text;
+  return text.replace(re, m => matchCase(m, corrections[m.toLowerCase()] || m));
 }
 
-let orig=pending[index];
-let corr=orig;
-
-for(let w in corrections){
-corr=corr.replace(new RegExp("\\b"+w+"\\b","gi"),corrections[w]);
+/* ---------- live underline ---------- */
+function underlineMistakes() {
+  const re = mistakeRegex();
+  let html = escapeHtml(essay.value);
+  if (re) html = html.replace(re, '<span class="err">$1</span>');
+  $("backdrop").innerHTML = html + "\n";
 }
 
-let opts=[
-enhanceSentence(corr),
-enhanceSentence(corr),
-enhanceSentence(corr)
-];
-
-choicesPanel.innerHTML=
-"<b>Original:</b>"+orig+
-opts.map((o,i)=>`<div class='choiceBox' onclick='pick(${i})'>${o}</div>`).join("");
-
-choicesPanel.dataset.opts=JSON.stringify(opts);
+function autoGrow() {
+  essay.style.height = "auto";
+  essay.style.height = Math.max(260, essay.scrollHeight) + "px";
 }
 
-function pick(i){
-let opts=JSON.parse(choicesPanel.dataset.opts);
-pending[index]=opts[i];
-index++;
-processNext();
+function countMistakes(text) {
+  const re = mistakeRegex();
+  return re ? (text.match(re) || []).length : 0;
 }
 
-// ---------- SAVE LOAD ----------
+/* ---------- stats + score ---------- */
+function updateStats() {
+  const t = essay.value;
+  const words = (t.match(/\b[\w']+\b/g) || []);
+  const w = words.length;
+  const c = t.replace(/\s/g, "").length;
+  const s = (t.match(/[^.!?\s][^.!?]*[.!?]+|[^.!?\s][^.!?]*$/g) || []).length;
+  const p = t.split("\n").filter(x => x.trim()).length;
 
-function saveEssay(){
-let n=prompt("Name?");
-if(!n)return;
-localStorage.setItem("essay_"+n,essay.value);
+  $("stats").innerHTML =
+    `<span class="stat"><b>${w}</b>words</span>` +
+    `<span class="stat"><b>${c}</b>characters</span>` +
+    `<span class="stat"><b>${s}</b>sentences</span>` +
+    `<span class="stat"><b>${p}</b>paragraphs</span>`;
+
+  scoreEssay(w, s, p, words);
+  autoGrow();
+  underlineMistakes();
 }
 
-function loadEssay(){
-let k=Object.keys(localStorage).filter(x=>x.startsWith("essay_"));
-let n=prompt(k.join(", "));
-essay.value=localStorage.getItem("essay_"+n)||"";
-updateStats();
-}
-
-// ---------- DICTIONARY EDITOR ----------
-
-function addCorrection(){
-let w=wrongWord.value.trim();
-let c=correctWord.value.trim();
-if(!w||!c)return;
-corrections[w]=c;
-renderDict();
-}
-
-function renderDict(){
-dictList.innerHTML=Object.entries(corrections)
-.map(([a,b])=>`${a} ➜ ${b}`).join("<br>");
-}
-renderDict();
-
-// ---------- OTHER ----------
-
-function undo(){
-if(!undoStack.length)return;
-essay.value=undoStack.pop();
-updateStats();
-}
-
-function clearText(){ essay.value=""; updateStats(); }
-
-function toggleDark(){
-darkMode=!darkMode;
-document.body.className=darkMode?"dark":"";
-}
-
-function showStructure(){
-alert("Intro\nBody\nConclusion");
-}
-
-function showIntro(){
-alert("Educational demo project.");
-}
-
-function exportPDF(){
-window.print();
-}
-
-function openWebsite(){
-window.open("https://op90i.github.io/cookp/","_blank");
-}
-
-updateStats();
-</script>
-
-</body>
-</html>
-
-
-
+function scoreEssay(w, s, p, words) {
+  let 
